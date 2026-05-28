@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <main class="container">
+    <h1><%= title %></h1>
+    <p class="meta">Total submissions: <strong><%= submissions.length %></strong></p>
+
+    <% if (submissions.length === 0) { %>
+      <div class="no-data">
+        <p>No submissions yet. <a href="/">Create the first one!</a></p>
+      </div>
+    <% } else { %>
+      <div style="overflow-x: auto;">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Full Name</th>
+              <th>Email</th>
+              <th>Phone</th>
+              <th>Age</th>
+              <th>Country</th>
+              <th>Submitted At</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% submissions.forEach((submission, index) => { %>
+              <tr>
+                <td><%= index + 1 %></td>
+                <td><strong><%= submission.fullName %></strong></td>
+                <td><a href="mailto:<%= submission.email %>"><%= submission.email %></a></td>
+                <td><%= submission.phone %></td>
+                <td><%= submission.age %></td>
+                <td><%= submission.country %></td>
+                <td><%= submission.submittedAt.toLocaleString() %></td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>Submission Messages</h2>
+      <% submissions.forEach((submission, index) => { %>
+        <div class="message">
+          <p><strong><%= index + 1 %>. <%= submission.fullName %></strong> (<%= submission.submittedAt.toLocaleString() %>)</p>
+          <p><%= submission.message %></p>
+        </div>
+      <% }) %>
+    <% } %>
+
+    <div class="button-group">
+      <a href="/" style="padding: 12px 16px; background: var(--accent); color: #fff; border-radius: 6px; display: inline-block;">Back to Form</a>
+      <% if (submissions.length > 0) { %>
+        <form action="/clear" method="post" style="display: inline-block;" onsubmit="return confirm('Are you sure you want to clear all submissions? This cannot be undone.');">
+          <button type="submit" class="button-secondary" style="background: var(--error);">Clear All Submissions</button>
+        </form>
+      <% } %>
+    </div>
+  </main>
+</body>
+</html>

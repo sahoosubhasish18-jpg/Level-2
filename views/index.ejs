@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <main class="container">
+    <h1><%= title %></h1>
+    <p class="meta">Total submissions stored: <strong><%= submissionCount %></strong></p>
+
+    <% if (locals.errors && errors.length > 0) { %>
+      <div class="alert error">
+        <strong>Please fix the following errors:</strong>
+        <ul>
+          <% errors.forEach(error => { %>
+            <li><%= error %></li>
+          <% }) %>
+        </ul>
+      </div>
+    <% } %>
+
+    <form action="/submit" method="post" class="form" id="registrationForm" novalidate>
+      <!-- Full Name Field -->
+      <div class="form-group">
+        <label for="fullName">
+          Full Name
+          <span class="required">*</span>
+        </label>
+        <input
+          id="fullName"
+          name="fullName"
+          type="text"
+          placeholder="Enter your full name"
+          value="<%= locals.previousData?.fullName || '' %>"
+          required
+        />
+        <div class="error-message" id="fullNameError"></div>
+      </div>
+
+      <!-- Email Field -->
+      <div class="form-group">
+        <label for="email">
+          Email Address
+          <span class="required">*</span>
+        </label>
+        <input
+          id="email"
+          name="email"
+          type="email"
+          placeholder="example@email.com"
+          value="<%= locals.previousData?.email || '' %>"
+          required
+        />
+        <div class="error-message" id="emailError"></div>
+      </div>
+
+      <!-- Phone Field -->
+      <div class="form-group">
+        <label for="phone">
+          Phone Number (10 digits)
+          <span class="required">*</span>
+        </label>
+        <input
+          id="phone"
+          name="phone"
+          type="tel"
+          placeholder="1234567890"
+          value="<%= locals.previousData?.phone || '' %>"
+          required
+        />
+        <div class="error-message" id="phoneError"></div>
+      </div>
+
+      <!-- Age Field -->
+      <div class="form-group">
+        <label for="age">
+          Age
+          <span class="required">*</span>
+        </label>
+        <input
+          id="age"
+          name="age"
+          type="number"
+          placeholder="Must be 18-120"
+          value="<%= locals.previousData?.age || '' %>"
+          min="18"
+          max="120"
+          required
+        />
+        <div class="error-message" id="ageError"></div>
+      </div>
+
+      <!-- Country Selection -->
+      <div class="form-group">
+        <label for="country">
+          Country
+          <span class="required">*</span>
+        </label>
+        <select id="country" name="country" required>
+          <option value="">-- Select a country --</option>
+          <option value="USA" <%= locals.previousData?.country === 'USA' ? 'selected' : '' %>>United States</option>
+          <option value="Canada" <%= locals.previousData?.country === 'Canada' ? 'selected' : '' %>>Canada</option>
+          <option value="UK" <%= locals.previousData?.country === 'UK' ? 'selected' : '' %>>United Kingdom</option>
+          <option value="India" <%= locals.previousData?.country === 'India' ? 'selected' : '' %>>India</option>
+          <option value="Australia" <%= locals.previousData?.country === 'Australia' ? 'selected' : '' %>>Australia</option>
+          <option value="Germany" <%= locals.previousData?.country === 'Germany' ? 'selected' : '' %>>Germany</option>
+          <option value="France" <%= locals.previousData?.country === 'France' ? 'selected' : '' %>>France</option>
+          <option value="Other" <%= locals.previousData?.country === 'Other' ? 'selected' : '' %>>Other</option>
+        </select>
+        <div class="error-message" id="countryError"></div>
+      </div>
+
+      <!-- Message Field -->
+      <div class="form-group">
+        <label for="message">
+          Message (at least 10 characters)
+          <span class="required">*</span>
+        </label>
+        <textarea
+          id="message"
+          name="message"
+          placeholder="Share your thoughts or message..."
+          required
+        ><%= locals.previousData?.message || '' %></textarea>
+        <div class="error-message" id="messageError"></div>
+      </div>
+
+      <!-- Terms Checkbox -->
+      <div class="form-group">
+        <div class="checkbox-group">
+          <div class="checkbox-item">
+            <input
+              type="checkbox"
+              id="terms"
+              name="terms"
+              required
+              <%= locals.previousData?.terms ? 'checked' : '' %>
+            />
+            <label for="terms" style="margin: 0; font-weight: 400;">
+              I agree to the terms and conditions
+              <span class="required">*</span>
+            </label>
+          </div>
+        </div>
+        <div class="error-message" id="termsError"></div>
+      </div>
+
+      <!-- Submit Button -->
+      <div class="button-group">
+        <button type="submit">Submit Registration</button>
+        <button type="reset">Clear Form</button>
+        <a href="/submissions" style="padding: 12px 16px; background: var(--muted); color: #fff; border-radius: 6px; display: inline-block; text-decoration: none;">View Submissions</a>
+      </div>
+    </form>
+
+    <div class="info-text">
+      <strong>Note:</strong> This form validates data both on the client-side (for immediate feedback) and on the server-side (for security).
+    </div>
+  </main>
+
+  <script>
+    // Client-side validation functions
+    function validateEmail(email) {
+      return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+    }
+
+    function validatePhone(phone) {
+      return /^[0-9]{10}$/.test(phone.replace(/\D/g, ''));
+    }
+
+    function validateAge(age) {
+      const ageNum = parseInt(age, 10);
+      return !isNaN(ageNum) && ageNum >= 18 && ageNum <= 120;
+    }
+
+    function showError(fieldId, message) {
+      const field = document.getElementById(fieldId);
+      const errorDiv = document.getElementById(fieldId + 'Error');
+      if (field && errorDiv) {
+        field.classList.add('error');
+        errorDiv.textContent = message;
+        errorDiv.classList.add('show');
+      }
+    }
+
+    function clearError(fieldId) {
+      const field = document.getElementById(fieldId);
+      const errorDiv = document.getElementById(fieldId + 'Error');
+      if (field && errorDiv) {
+        field.classList.remove('error');
+        errorDiv.textContent = '';
+        errorDiv.classList.remove('show');
+      }
+    }
+
+    // Real-time validation
+    document.getElementById('fullName').addEventListener('blur', function() {
+      if (this.value.trim().length === 0) {
+        showError('fullName', 'Full Name is required');
+      } else {
+        clearError('fullName');
+      }
+    });
+
+    document.getElementById('email').addEventListener('blur', function() {
+      if (!validateEmail(this.value)) {
+        showError('email', 'Valid email address is required');
+      } else {
+        clearError('email');
+      }
+    });
+
+    document.getElementById('phone').addEventListener('blur', function() {
+      if (!validatePhone(this.value)) {
+        showError('phone', 'Valid 10-digit phone number is required');
+      } else {
+        clearError('phone');
+      }
+    });
+
+    document.getElementById('age').addEventListener('blur', function() {
+      if (!validateAge(this.value)) {
+        showError('age', 'Age must be between 18 and 120');
+      } else {
+        clearError('age');
+      }
+    });
+
+    document.getElementById('country').addEventListener('change', function() {
+      if (this.value.trim().length === 0) {
+        showError('country', 'Country selection is required');
+      } else {
+        clearError('country');
+      }
+    });
+
+    document.getElementById('message').addEventListener('blur', function() {
+      if (this.value.trim().length < 10) {
+        showError('message', 'Message must be at least 10 characters long');
+      } else {
+        clearError('message');
+      }
+    });
+
+    document.getElementById('terms').addEventListener('change', function() {
+      if (!this.checked) {
+        showError('terms', 'You must agree to the terms and conditions');
+      } else {
+        clearError('terms');
+      }
+    });
+
+    // Form submission with client-side validation
+    document.getElementById('registrationForm').addEventListener('submit', function(e) {
+      let isValid = true;
+
+      // Validate all fields
+      if (document.getElementById('fullName').value.trim().length === 0) {
+        showError('fullName', 'Full Name is required');
+        isValid = false;
+      } else {
+        clearError('fullName');
+      }
+
+      if (!validateEmail(document.getElementById('email').value)) {
+        showError('email', 'Valid email address is required');
+        isValid = false;
+      } else {
+        clearError('email');
+      }
+
+      if (!validatePhone(document.getElementById('phone').value)) {
+        showError('phone', 'Valid 10-digit phone number is required');
+        isValid = false;
+      } else {
+        clearError('phone');
+      }
+
+      if (!validateAge(document.getElementById('age').value)) {
+        showError('age', 'Age must be between 18 and 120');
+        isValid = false;
+      } else {
+        clearError('age');
+      }
+
+      if (document.getElementById('country').value.trim().length === 0) {
+        showError('country', 'Country selection is required');
+        isValid = false;
+      } else {
+        clearError('country');
+      }
+
+      if (document.getElementById('message').value.trim().length < 10) {
+        showError('message', 'Message must be at least 10 characters long');
+        isValid = false;
+      } else {
+        clearError('message');
+      }
+
+      if (!document.getElementById('terms').checked) {
+        showError('terms', 'You must agree to the terms and conditions');
+        isValid = false;
+      } else {
+        clearError('terms');
+      }
+
+      if (!isValid) {
+        e.preventDefault();
+      }
+    });
+  </script>
+</body>
+</html>

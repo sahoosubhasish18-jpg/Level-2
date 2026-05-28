@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <main class="container">
+    <div class="success-banner">
+      <h3>✓ Registration Successful!</h3>
+      <p>Thank you for submitting your information, <strong><%= data.fullName %></strong>!</p>
+    </div>
+
+    <h1>Submission Details</h1>
+
+    <table class="data-table">
+      <tr>
+        <th>Field</th>
+        <th>Value</th>
+      </tr>
+      <tr>
+        <td><strong>Full Name</strong></td>
+        <td><%= data.fullName %></td>
+      </tr>
+      <tr>
+        <td><strong>Email</strong></td>
+        <td><%= data.email %></td>
+      </tr>
+      <tr>
+        <td><strong>Phone</strong></td>
+        <td><%= data.phone %></td>
+      </tr>
+      <tr>
+        <td><strong>Age</strong></td>
+        <td><%= data.age %></td>
+      </tr>
+      <tr>
+        <td><strong>Country</strong></td>
+        <td><%= data.country %></td>
+      </tr>
+      <tr>
+        <td><strong>Message</strong></td>
+        <td><%= data.message %></td>
+      </tr>
+      <tr>
+        <td><strong>Terms Accepted</strong></td>
+        <td><%= data.terms ? 'Yes ✓' : 'No' %></td>
+      </tr>
+      <tr>
+        <td><strong>Submitted At</strong></td>
+        <td><%= data.submittedAt.toLocaleString() %></td>
+      </tr>
+    </table>
+
+    <div class="button-group">
+      <a href="/" style="padding: 12px 16px; background: var(--accent); color: #fff; border-radius: 6px; display: inline-block;">Submit Another</a>
+      <a href="/submissions" style="padding: 12px 16px; background: var(--muted); color: #fff; border-radius: 6px; display: inline-block;">View All Submissions</a>
+    </div>
+  </main>
+</body>
+</html>

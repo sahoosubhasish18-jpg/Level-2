@@ -1,0 +1,13 @@
+{
+  "name": "cognifyz-intern-form-server-task2",
+  "version": "2.0.0",
+  "description": "Express server with complex forms, client-side and server-side validation",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "ejs": "^3.1.10",
+    "express": "^4.22.2"
+  }
+}
